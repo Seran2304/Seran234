@@ -1,0 +1,178 @@
+🚀 Project Summary (Simple Version)
+
+We implemented an end-to-end DevOps CI/CD pipeline for the Brain Tasks App.
+
+✅ What we did
+1) Dockerized the app
+Created Dockerfile
+Used Nginx Alpine
+Hosted the dist/ static files on port 3000
+2) Created Container Registry
+Created Amazon ECR repository
+Built Docker image:
+docker build -t brain-tasks-app:v1 .
+Tagged and pushed image to ECR
+3) Created Kubernetes Cluster
+Created Amazon EKS cluster
+Added managed nodegroup
+Verified worker node was in Ready state
+4) Kubernetes Deployment
+
+Created:
+
+deployment.yaml
+service.yaml
+
+Deployed app using:
+
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+5) CI/CD Pipeline
+
+Created:
+
+CodeBuild project
+buildspec.yml
+CodePipeline
+Source → GitHub
+Build → CodeBuild
+Deploy → EKS
+6) Monitoring
+
+Used:
+
+CloudWatch log groups
+Build logs
+deployment logs
+success status
+7) Final Output
+
+Application successfully accessible through:
+
+Kubernetes LoadBalancer URL
+running with 2 pods
+⚠️ Issues we faced + fixes
+
+This part is important for interviews.
+
+1) npm install failed
+Issue
+ENOENT: no such file or directory, open '/tmp/package.json'
+Cause
+
+We were running npm in wrong folder.
+
+Fix
+
+Moved into correct app directory.
+
+2) EKS cluster creation AccessDenied
+Issue
+
+IAM role lacked:
+
+eks:DescribeClusterVersions
+Fix
+
+Switched to proper IAM role with EKS permissions.
+
+3) Nodegroup timeout
+Issue
+
+Initial t3.medium nodegroup stack timed out.
+
+Fix
+
+Created smaller nodegroup:
+
+t3.small
+
+which came up successfully.
+
+4) kubectl localhost:8080 error
+Issue
+failed to download openapi localhost:8080
+Cause
+
+kubeconfig was not configured.
+
+Fix
+
+Ran:
+
+aws eks update-kubeconfig --region ap-south-1 --name brain-tasks-eks
+5) InvalidImageName / ImagePullBackOff
+Issue
+
+Pods failed to pull image.
+
+Cause
+
+Wrong ECR image path:
+
+wrong region
+wrong repo name
+old us-east-1 URI
+Fix
+
+Updated deployment image to:
+
+989239674376.dkr.ecr.ap-south-1.amazonaws.com/brain-tasks-app:v1
+6) ECR image not visible
+Issue
+
+Couldn’t see image in AWS console.
+
+Cause
+
+Region mismatch.
+
+Fix
+
+Checked in:
+
+ap-south-1
+
+and verified using CLI:
+
+aws ecr list-images
+7) CodeBuild buildspec missing
+Issue
+buildspec.yml: no such file or directory
+Fix
+
+Created and pushed buildspec.yml to GitHub.
+
+8) GitHub branch issue
+Issue
+
+CodePipeline couldn’t detect main branch.
+
+Fix
+
+Renamed branch:
+
+git branch -M main
+git push -u origin main
+9) Missing DevOps files in repo
+Issue
+
+GitHub had only:
+
+dist
+README
+buildspec
+Fix
+
+Recreated and pushed:
+
+Dockerfile
+nginx.conf
+k8s manifests
+🎯 One-line interview explanation
+
+I built a complete CI/CD pipeline by Dockerizing a frontend app, pushing the image to ECR, deploying it on EKS with Kubernetes manifests, and automating build/deploy through CodeBuild and CodePipeline with CloudWatch monitoring.
+
+💼 Resume project line
+
+Built and deployed a production-style CI/CD pipeline using Docker, AWS ECR, Amazon EKS, CodeBuild, CodePipeline, and CloudWatch for a static web application.

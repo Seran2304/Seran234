@@ -1,0 +1,177 @@
+✅ WHAT WE DID (STEP-BY-STEP)
+🔹 1. Cloned Application
+Cloned React app from GitHub
+Found build folder already present
+Verified application structure
+🔹 2. Dockerization
+Created Dockerfile
+Used:
+FROM nginx:alpine
+COPY build/ /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+👉 This serves React app using Nginx on port 80
+
+🔹 3. Docker Compose Setup
+Created docker-compose.yml
+Used to:
+Build image
+Run container
+Manage deployment lifecycle
+🔹 4. Bash Scripts
+
+Created:
+
+✅ build.sh
+Builds Docker image
+✅ deploy.sh
+Deploys app using docker-compose
+🔹 5. Version Control (GitHub)
+Pushed code using CLI
+Created branches:
+dev
+main
+Used dev → main promotion strategy
+🔹 6. Docker Hub Setup
+
+Created repositories:
+
+seran23/dev → Public
+seran23/prod → Private
+
+👉 Used for storing images
+
+🔹 7. Jenkins Setup (Docker-based)
+Installed Jenkins using Docker container
+Configured Jenkins UI
+Installed required tools inside container:
+Docker
+docker-compose
+🔹 8. CI/CD Pipeline Creation
+✅ Dev Pipeline
+Trigger: push to dev
+Steps:
+Build image
+Push to Docker Hub
+Deploy using docker-compose
+✅ Prod Pipeline
+Trigger: push to main
+Steps:
+Build image
+Push to Docker Hub
+Deploy application
+🔹 9. AWS Deployment
+Launched EC2 instance
+Configured Security Groups:
+Port 80 → Public access
+Port 8080 → Jenkins
+Port 22 → SSH
+🔹 10. Monitoring Setup
+Installed Uptime Kuma
+Configured HTTP monitoring
+Verified app health status
+❌ ⚠️ ISSUES FACED & HOW WE FIXED
+🔸 1. Jenkins Installation Failed (GPG Error)
+
+Error:
+
+NO_PUBKEY error
+
+Fix:
+👉 Used Jenkins Docker container instead of apt installation
+
+🔸 2. Docker Push Failed (Authentication Error)
+
+Error:
+
+push access denied
+
+Fix:
+
+Created Docker Hub access token
+Logged in inside Jenkins container
+🔸 3. Docker Not Accessible in Jenkins
+
+Error:
+
+permission denied docker.sock
+
+Fix:
+
+chmod 666 /var/run/docker.sock
+🔸 4. docker-compose Not Found
+
+Error:
+
+docker-compose: command not found
+
+Fix:
+Installed inside Jenkins container:
+
+apt install docker-compose -y
+🔸 5. Container Name Conflict
+
+Error:
+
+container name already in use
+
+Fix:
+
+Removed container_name from docker-compose.yml
+OR removed existing container manually
+🔸 6. Port 80 Already in Use
+
+Error:
+
+port is already allocated
+
+Fix:
+
+docker rm -f react-app
+🔸 7. Prod Pipeline Failed (Missing Files)
+
+Error:
+
+Dockerfile not found
+
+Fix:
+
+git merge dev
+git push origin main
+🔸 8. Jenkins Pipeline Failing Due to Old Containers
+
+Issue:
+
+Old containers causing conflicts
+
+Fix:
+Added in Jenkins:
+
+docker rm -f react-app || true
+docker rm -f react-prod-app || true
+🎯 FINAL OUTPUT
+
+✔ Application deployed on:
+
+http://<EC2-PUBLIC-IP>
+
+✔ CI/CD pipeline working:
+
+Dev → auto deploy
+Prod → auto deploy
+
+✔ Monitoring:
+
+Uptime Kuma showing app status
+
+✔ Docker images:
+
+seran23/dev
+seran23/prod
+💡 KEY LEARNINGS
+CI/CD pipeline automation
+Docker image lifecycle
+Jenkins troubleshooting
+AWS deployment
+Debugging real-world issues
